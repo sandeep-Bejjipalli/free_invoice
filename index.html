@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Professional freelancer invoice generator - Create beautiful invoices instantly">
+  <title>Freelancer Invoice Generator</title>
+  
+  <!-- Inter Font from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- html2pdf.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Control Panel Section -->
+    <aside class="control-panel" role="form" aria-label="Invoice data entry form">
+      <header class="panel-header">
+        <h1>Invoice Generator</h1>
+        <p class="subtitle">Create professional invoices instantly</p>
+      </header>
+
+      <!-- Freelancer Details Section -->
+      <section class="form-section glass-card">
+        <h2 class="section-title">From (Your Details)</h2>
+        <div class="form-group">
+          <label for="freelancer-name">Name</label>
+          <input 
+            type="text" 
+            id="freelancer-name" 
+            name="freelancer-name"
+            placeholder="Your name or business name"
+            aria-label="Freelancer name"
+          >
+        </div>
+        <div class="form-group">
+          <label for="freelancer-email">Email</label>
+          <input 
+            type="email" 
+            id="freelancer-email" 
+            name="freelancer-email"
+            placeholder="your@email.com"
+            aria-label="Freelancer email address"
+          >
+        </div>
+        <div class="form-group">
+          <label for="freelancer-address">Address</label>
+          <textarea 
+            id="freelancer-address" 
+            name="freelancer-address"
+            rows="3"
+            placeholder="Your business address"
+            aria-label="Freelancer address"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- Client Details Section -->
+      <section class="form-section glass-card">
+        <h2 class="section-title">To (Client Details)</h2>
+        <div class="form-group">
+          <label for="client-name">Name</label>
+          <input 
+            type="text" 
+            id="client-name" 
+            name="client-name"
+            placeholder="Client name or company"
+            aria-label="Client name"
+          >
+        </div>
+        <div class="form-group">
+          <label for="client-email">Email</label>
+          <input 
+            type="email" 
+            id="client-email" 
+            name="client-email"
+            placeholder="client@email.com"
+            aria-label="Client email address"
+          >
+        </div>
+        <div class="form-group">
+          <label for="client-address">Address</label>
+          <textarea 
+            id="client-address" 
+            name="client-address"
+            rows="3"
+            placeholder="Client address"
+            aria-label="Client address"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- Invoice Metadata Section -->
+      <section class="form-section glass-card">
+        <h2 class="section-title">Invoice Details</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="invoice-number">Invoice Number</label>
+            <input 
+              type="text" 
+              id="invoice-number" 
+              name="invoice-number"
+              placeholder="INV-001"
+              aria-label="Invoice number"
+            >
+          </div>
+          <div class="form-group">
+            <label for="invoice-date">Date</label>
+            <input 
+              type="date" 
+              id="invoice-date" 
+              name="invoice-date"
+              aria-label="Invoice date"
+            >
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tax-percentage">Tax Percentage (%)</label>
+          <input 
+            type="number" 
+            id="tax-percentage" 
+            name="tax-percentage"
+            min="0"
+            max="100"
+            step="0.01"
+            placeholder="0"
+            aria-label="Tax percentage"
+          >
+        </div>
+      </section>
+
+      <!-- Line Items Section -->
+      <section class="form-section glass-card">
+        <h2 class="section-title">Line Items</h2>
+        <div id="line-items-container" role="list" aria-label="Invoice line items">
+          <!-- Line items will be dynamically added here -->
+        </div>
+        <button 
+          type="button" 
+          id="add-item-btn" 
+          class="btn btn-secondary"
+          aria-label="Add new line item"
+        >
+          + Add Item
+        </button>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-buttons">
+        <button 
+          type="button" 
+          id="save-template-btn" 
+          class="btn btn-primary"
+          aria-label="Save invoice template"
+        >
+          Save Template
+        </button>
+        <button 
+          type="button" 
+          id="download-pdf-btn" 
+          class="btn btn-primary"
+          aria-label="Download invoice as PDF"
+        >
+          Download PDF
+        </button>
+      </section>
+    </aside>
+
+    <!-- Invoice Preview Section -->
+    <main class="invoice-preview-container">
+      <div id="invoice-preview" class="invoice-preview" role="article" aria-label="Invoice preview">
+        <!-- Invoice Header -->
+        <header class="invoice-header">
+          <h1 class="invoice-title">INVOICE</h1>
+          <div class="invoice-meta">
+            <div class="invoice-number-display">
+              <span class="meta-label">Invoice #</span>
+              <span id="preview-invoice-number" class="meta-value">-</span>
+            </div>
+            <div class="invoice-date-display">
+              <span class="meta-label">Date</span>
+              <span id="preview-invoice-date" class="meta-value">-</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- From and To Sections -->
+        <div class="invoice-parties">
+          <div class="party-section">
+            <h2 class="party-title">From</h2>
+            <div id="preview-freelancer-name" class="party-name">-</div>
+            <div id="preview-freelancer-email" class="party-email">-</div>
+            <div id="preview-freelancer-address" class="party-address">-</div>
+          </div>
+          <div class="party-section">
+            <h2 class="party-title">To</h2>
+            <div id="preview-client-name" class="party-name">-</div>
+            <div id="preview-client-email" class="party-email">-</div>
+            <div id="preview-client-address" class="party-address">-</div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="invoice-table" role="table" aria-label="Invoice items">
+          <thead>
+            <tr>
+              <th scope="col">Description</th>
+              <th scope="col" class="text-right">Quantity</th>
+              <th scope="col" class="text-right">Rate</th>
+              <th scope="col" class="text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="preview-line-items">
+            <!-- Line items will be dynamically rendered here -->
+            <tr class="empty-state">
+              <td colspan="4" class="text-center">No items added yet</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Summary Section -->
+        <div class="invoice-summary">
+          <div class="summary-row">
+            <span class="summary-label">Subtotal</span>
+            <span id="preview-subtotal" class="summary-value">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Tax (<span id="preview-tax-percentage">0</span>%)</span>
+            <span id="preview-tax-amount" class="summary-value">$0.00</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span class="summary-label">Total</span>
+            <span id="preview-total" class="summary-value">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="invoice-footer">
+          <p class="footer-text">Thank you for your business!</p>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
